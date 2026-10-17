@@ -10,3 +10,10 @@ Các ảnh dưới đây được tải từ Unsplash và sử dụng theo Unspl
 | meo-nghi-ngoi.jpg | Brett Jordan | https://unsplash.com/photos/two-cats-resting-on-a-blanket-7F68rWWzY-c |
 
 Giấy phép: https://unsplash.com/license
+
+## Ảnh cho giao diện mobile
+
+- `doi-ban-nho-mobile.webp`: ảnh minh họa chó và mèo trong vườn, tạo bằng OpenAI ImageGen cho bản thiết kế ngày 17/10/2026. Đây không phải ảnh chụp động vật tại trạm. Xuất WebP 1200 × 800 để tải nhanh trên điện thoại.
+- `cho-ket-noi-mobile.webp`: bản WebP 640 × 960 tối ưu từ `cho-ket-noi.jpg` của Michael G (nguồn ở bảng trên).
+
+- `cham-soc-meo-con.webp`: ảnh minh họa người chăm sóc quấn khăn cho mèo con, tạo bằng OpenAI ImageGen ngày 17/10/2026. Không phải ảnh chụp tại trạm. Xuất WebP 1200 × 800.
