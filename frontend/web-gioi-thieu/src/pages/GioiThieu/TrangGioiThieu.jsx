@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PawPrint, Moon, Sun, MapPin, Camera, ChatCircleDots } from '@phosphor-icons/react';
+import { PawPrint, Moon, Sun, MapPin, Camera, ChatCircleDots, List, X } from '@phosphor-icons/react';
 import './gioi-thieu.css';
 import { GioiThieuChiTiet, SauKhiBaoTin, CauHoiThuongGap, SectionLabel } from './ThongTinTrungTam';
 
@@ -15,9 +15,9 @@ const chapters = [
 ];
 
 const guideSteps = [
-  { id: 'vi-tri', title: 'Địa điểm cụ thể', heading: <>Cho trung tâm biết<br /><em>con vật ở đâu.</em></>, description: 'Địa chỉ, vị trí trên bản đồ hoặc mốc dễ nhận biết gần nơi bạn thấy con vật.', note: 'Thông tin giúp xác định địa điểm', items: ['Địa chỉ hoặc vị trí trên bản đồ', 'Mốc nhận biết gần nhất', 'Thời điểm bạn bắt gặp con vật'] },
-  { id: 'tinh-trang', title: 'Tình trạng quan sát được', heading: <>Chia sẻ điều<br /><em>bạn quan sát.</em></>, description: 'Loài vật, số lượng, biểu hiện và hình ảnh tại thời điểm bạn bắt gặp.', note: 'Thông tin giúp hiểu tình huống', items: ['Loài vật và số lượng', 'Biểu hiện bạn nhìn thấy', 'Hình ảnh và thời điểm chụp'] },
-  { id: 'lien-lac', title: 'Cách liên lạc với bạn', heading: <>Giữ kết nối.<br /><em>Tiếp nối sự giúp đỡ.</em></>, description: 'Thông tin liên hệ để trung tâm hỏi thêm về địa điểm và tình huống khi cần.', note: 'Thông tin giúp tiếp tục trao đổi', items: ['Tên hoặc cách xưng hô', 'Kênh liên lạc thuận tiện', 'Thông tin bổ sung về tình huống'] },
+  { id: 'vi-tri', title: 'Địa điểm cụ thể', heading: <>Cho trung tâm biết<br />{' '}<em>con vật ở đâu.</em></>, description: 'Địa chỉ, vị trí trên bản đồ hoặc mốc dễ nhận biết gần nơi bạn thấy con vật.', note: 'Thông tin giúp xác định địa điểm', items: ['Địa chỉ hoặc vị trí trên bản đồ', 'Mốc nhận biết gần nhất', 'Thời điểm bạn bắt gặp con vật'] },
+  { id: 'tinh-trang', title: 'Tình trạng quan sát được', heading: <>Chia sẻ điều<br />{' '}<em>bạn quan sát.</em></>, description: 'Loài vật, số lượng, biểu hiện và hình ảnh tại thời điểm bạn bắt gặp.', note: 'Thông tin giúp hiểu tình huống', items: ['Loài vật và số lượng', 'Biểu hiện bạn nhìn thấy', 'Hình ảnh và thời điểm chụp'] },
+  { id: 'lien-lac', title: 'Cách liên lạc với bạn', heading: <>Giữ kết nối.<br />{' '}<em>Tiếp nối sự giúp đỡ.</em></>, description: 'Thông tin liên hệ để trung tâm hỏi thêm về địa điểm và tình huống khi cần.', note: 'Thông tin giúp tiếp tục trao đổi', items: ['Tên hoặc cách xưng hô', 'Kênh liên lạc thuận tiện', 'Thông tin bổ sung về tình huống'] },
 ];
 
 const pageSections = [
@@ -48,6 +48,7 @@ export function TrangGioiThieu() {
   const [active, setActive] = useState(0);
   const [pageActive, setPageActive] = useState(0);
   const [pageVisible, setPageVisible] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState('light');
 
   useEffect(() => {
@@ -114,7 +115,7 @@ export function TrangGioiThieu() {
       return () => observer.disconnect();
     });
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
+    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const panels = guide.current.querySelectorAll('.guide-panel');
       guide.current.classList.add('motion-ready');
       const reveal = new IntersectionObserver(entries => {
@@ -166,6 +167,7 @@ export function TrangGioiThieu() {
   }, []);
 
   function goTo(event, index) {
+    setMenuOpen(false);
     if (!trigger.current) return;
     event.preventDefault();
     window.history.replaceState(null, '', `#${chapters[index].id}`);
@@ -173,6 +175,7 @@ export function TrangGioiThieu() {
   }
 
   function skipIntro(event) {
+    setMenuOpen(false);
     event.preventDefault();
     window.history.replaceState(null, '', '#huong-dan');
     const barHeight = pageBar.current.offsetHeight;
@@ -191,36 +194,37 @@ export function TrangGioiThieu() {
   return <div className="rescue-intro" data-theme={theme} ref={page}>
     <a className="intro-skip" href="#ket-noi">Đến nội dung giới thiệu</a>
     <div className={`page-progress${pageVisible ? ' is-active' : ''}`} ref={pageBar} aria-hidden={!pageVisible}>
+      <label className="mobile-section-picker"><span>Đang xem</span><select aria-label="Chuyển đến phần nội dung" tabIndex={pageVisible ? 0 : -1} value={pageSections[pageActive]?.id || pageSections[0].id} onChange={event => goToGuide(event, event.target.value)}>{pageSections.map(section => <option key={section.id} value={section.id}>{section.label}</option>)}</select></label>
       <nav aria-label="Điều hướng các phần của trang">{pageSections.map((section, index) => <a key={section.id} href={`#${section.id}`} title={section.label} aria-label={`Đến phần ${section.label}`} tabIndex={pageVisible ? 0 : -1} aria-current={pageActive === index ? 'location' : undefined} onClick={event => goToGuide(event, section.id)} />)}</nav>
       <a className="page-faq-link" href="#cau-hoi" tabIndex={pageVisible ? 0 : -1} onClick={event => goToGuide(event, 'cau-hoi')}>Câu hỏi thường gặp ↗</a>
       <div className="page-progress-fill" aria-hidden="true" />
     </div>
     <div className="intro-stage" ref={root}>
-      <header className="intro-header">
+      <header className={`intro-header${menuOpen ? ' menu-open' : ''}`} onKeyDown={event => { if (event.key === 'Escape') { setMenuOpen(false); event.currentTarget.querySelector('.intro-menu-button')?.focus(); } }}>
         <a className="intro-brand" href="#ket-noi" onClick={event => goTo(event, 0)} aria-label="Trạm cứu hộ động vật"><span className="intro-monogram" aria-hidden="true"><PawPrint size={24} weight="fill" /></span><span>Trạm cứu hộ<small>ĐỘNG VẬT</small></span></a>
-        <nav aria-label="Các phần giới thiệu">{chapters.map((chapter, index) => <a key={chapter.id} href={`#${chapter.id}`} onClick={event => goTo(event, index)} aria-current={active === index ? 'step' : undefined}>{chapter.label}</a>)}</nav>
-        <div className="intro-header-actions"><button className="intro-theme-button" type="button" aria-label={theme === 'light' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}</button><a className="intro-login" href="#huong-dan" onClick={skipIntro}>Cách báo tin <span aria-hidden="true">↗</span></a></div>
+        <nav id="intro-navigation" aria-label="Các phần giới thiệu">{chapters.map((chapter, index) => <a key={chapter.id} href={`#${chapter.id}`} onClick={event => goTo(event, index)} aria-current={active === index ? 'step' : undefined}>{chapter.label}<span className="mobile-nav-arrow" aria-hidden="true">↗</span></a>)}<a className="mobile-guide-link" href="#huong-dan" onClick={skipIntro}>Cách báo tin <span aria-hidden="true">↗</span></a></nav>
+        <div className="intro-header-actions"><button className="intro-theme-button" type="button" aria-label={theme === 'light' ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}</button><a className="intro-login" href="#huong-dan" onClick={skipIntro}>Cách báo tin <span aria-hidden="true">↗</span></a><button className="intro-menu-button" type="button" aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={menuOpen} aria-controls="intro-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={22} /> : <List size={22} />}</button></div>
       </header>
 
       <main className="intro-track" ref={track}>
         <section id="ket-noi" className="intro-panel intro-hero" aria-labelledby="intro-title">
-          <div className="intro-copy"><p className="intro-kicker">CÙNG GIÚP MỘT SINH LINH</p><h1 id="intro-title">Một kết nối.<br />Một cơ hội<br /><em>được cứu giúp.</em></h1><p>Trạm cứu hộ động vật kết nối cộng đồng để quan tâm những con vật cần giúp đỡ. Một tin báo rõ ràng từ bạn có thể mở đầu cho hành trình cứu hộ và chăm sóc.</p><a className="intro-action" href="#su-menh" onClick={event => goTo(event, 1)}>Tìm hiểu về trung tâm <span aria-hidden="true">→</span></a></div>
-          <figure className="intro-photo"><img src="/images/cho-ngoai-vuon.jpg" alt="Chú chó Golden Retriever nằm thư giãn trên cỏ" width="1800" height="1314" fetchPriority="high" /></figure>
+          <div className="intro-copy"><p className="intro-kicker">CÙNG GIÚP MỘT SINH LINH</p><h1 id="intro-title">Một kết nối.<br />{' '}Một cơ hội<br />{' '}<em>được cứu giúp.</em></h1><p>Trạm cứu hộ động vật kết nối cộng đồng để quan tâm những con vật cần giúp đỡ. Một tin báo rõ ràng từ bạn có thể mở đầu cho hành trình cứu hộ và chăm sóc.</p><a className="intro-action" href="#su-menh" onClick={event => goTo(event, 1)}>Tìm hiểu về trung tâm <span aria-hidden="true">→</span></a></div>
+          <figure className="intro-photo"><img src="/images/doi-ban-nho-mobile.webp" alt="Chú chó và mèo ngồi cạnh nhau trong khu vườn xanh, ảnh minh họa" width="1200" height="800" fetchPriority="high" /></figure>
         </section>
 
         <section id="su-menh" className="intro-panel intro-report" aria-labelledby="report-title">
-          <div className="intro-copy"><p className="intro-step">VỀ TRUNG TÂM</p><h2 id="report-title">Mỗi sự sống<br />đều xứng đáng<br /><em>được quan tâm.</em></h2><p>Trung tâm hướng đến việc kết nối cộng đồng để hỗ trợ động vật bị bỏ rơi, bị thương hoặc đang gặp khó khăn.</p><a className="intro-text-link" href="#dong-hanh" onClick={event => goTo(event, 2)}>Cùng trung tâm đồng hành <span aria-hidden="true">→</span></a></div>
-          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">01</span><h3>Từ một tin báo đến sự chăm sóc</h3><p>Trung tâm là nơi tiếp nhận thông tin và phối hợp hỗ trợ. Mỗi trường hợp cần được tìm hiểu để chọn cách giúp đỡ phù hợp.</p><div className="intro-note">Điều chúng tôi hướng đến<br /><strong>Cứu giúp · Chăm sóc · Kết nối</strong></div></div>
+          <div className="intro-copy"><p className="intro-step">VỀ TRUNG TÂM</p><h2 id="report-title">Mỗi sự sống<br />{' '}đều xứng đáng<br />{' '}<em>được quan tâm.</em></h2><p>Trung tâm hướng đến việc kết nối cộng đồng để hỗ trợ động vật bị bỏ rơi, bị thương hoặc đang gặp khó khăn.</p><a className="intro-text-link" href="#dong-hanh" onClick={event => goTo(event, 2)}>Cùng trung tâm đồng hành <span aria-hidden="true">→</span></a></div>
+          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">01</span><h3>Từ một tin báo đến sự chăm sóc</h3><p>Trung tâm là nơi tiếp nhận thông tin và phối hợp hỗ trợ. Mỗi trường hợp cần được tìm hiểu để chọn cách giúp đỡ phù hợp.</p><div className="intro-note">Điều chúng tôi hướng đến<br />{' '}<strong>Cứu giúp · Chăm sóc · Kết nối</strong></div></div>
         </section>
 
         <section id="dong-hanh" className="intro-panel intro-coordinate" aria-labelledby="coordinate-title">
-          <div className="intro-copy"><p className="intro-step">BẠN CÓ THỂ GIÚP</p><h2 id="coordinate-title">Không cần làm<br />tất cả. Bắt đầu<br /><em>từ một tin báo.</em></h2><p>Một địa điểm rõ ràng và một mô tả đúng tình trạng giúp trung tâm hiểu được con vật đang cần gì.</p><a className="intro-text-link" href="#bao-tin" onClick={event => goTo(event, 3)}>Tìm hiểu cách báo tin <span aria-hidden="true">→</span></a></div>
-          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">02</span><h3>Sự quan tâm tạo nên kết nối</h3><p>Bạn có thể cung cấp thông tin, bổ sung hình ảnh và giữ liên lạc để trung tâm tìm hiểu tình huống.</p><div className="intro-note">Đồng hành từ cộng đồng<br /><strong>Quan sát · Chia sẻ thông tin · Kết nối</strong></div></div>
+          <div className="intro-copy"><p className="intro-step">BẠN CÓ THỂ GIÚP</p><h2 id="coordinate-title">Không cần làm<br />{' '}tất cả. Bắt đầu<br />{' '}<em>từ một tin báo.</em></h2><p>Một địa điểm rõ ràng và một mô tả đúng tình trạng giúp trung tâm hiểu được con vật đang cần gì.</p><a className="intro-text-link" href="#bao-tin" onClick={event => goTo(event, 3)}>Tìm hiểu cách báo tin <span aria-hidden="true">→</span></a></div>
+          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">02</span><h3>Sự quan tâm tạo nên kết nối</h3><p>Bạn có thể cung cấp thông tin, bổ sung hình ảnh và giữ liên lạc để trung tâm tìm hiểu tình huống.</p><div className="intro-note">Đồng hành từ cộng đồng<br />{' '}<strong>Quan sát · Chia sẻ thông tin · Kết nối</strong></div></div>
         </section>
 
         <section id="bao-tin" className="intro-panel intro-rescue" aria-labelledby="rescue-title">
-          <div className="intro-copy"><p className="intro-step">KHI BẠN CẦN BÁO TIN</p><h2 id="rescue-title">Cho trung tâm<br />biết <em>điều bạn thấy.</em></h2><p>Chuẩn bị thông tin về vị trí, tình trạng con vật và cách liên lạc với bạn để việc tiếp nhận được thuận lợi.</p><a className="intro-action" href="#huong-dan" onClick={skipIntro}>Xem hướng dẫn báo tin <span aria-hidden="true">↓</span></a></div>
-          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">03</span><h3>Thông tin nhỏ, ý nghĩa lớn</h3><p>Nêu rõ điều bạn đã quan sát. Nếu chưa chắc về tình trạng con vật, bạn có thể ghi lại mô tả thay vì tự đưa ra kết luận.</p><div className="intro-note">Trước khi liên hệ<br /><strong>Vị trí · Tình trạng · Hình ảnh · Liên lạc</strong></div></div>
+          <div className="intro-copy"><p className="intro-step">KHI BẠN CẦN BÁO TIN</p><h2 id="rescue-title">Cho trung tâm<br />{' '}biết <em>điều bạn thấy.</em></h2><p>Chuẩn bị thông tin về vị trí, tình trạng con vật và cách liên lạc với bạn để việc tiếp nhận được thuận lợi.</p><a className="intro-action" href="#huong-dan" onClick={skipIntro}>Xem hướng dẫn báo tin <span aria-hidden="true">↓</span></a></div>
+          <div className="intro-detail"><span className="intro-big-number" aria-hidden="true">03</span><h3>Thông tin nhỏ, ý nghĩa lớn</h3><p>Nêu rõ điều bạn đã quan sát. Nếu chưa chắc về tình trạng con vật, bạn có thể ghi lại mô tả thay vì tự đưa ra kết luận.</p><div className="intro-note">Trước khi liên hệ<br />{' '}<strong>Vị trí · Tình trạng · Hình ảnh · Liên lạc</strong></div></div>
         </section>
       </main>
       <div className="intro-progress" aria-label="Tiến trình giới thiệu"><span>{String(active + 1).padStart(2, '0')} <span className="intro-progress-total">/ 04</span></span><div className="intro-segments">{chapters.map((chapter, index) => <a key={chapter.id} href={`#${chapter.id}`} onClick={event => goTo(event, index)} aria-label={`Đến phần ${chapter.label}`} aria-current={active === index ? 'step' : undefined} />)}</div><span className="intro-scroll-hint">Cuộn để khám phá <span aria-hidden="true">↓</span></span></div>

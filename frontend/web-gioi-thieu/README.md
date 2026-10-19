@@ -20,6 +20,12 @@ Ba bước hướng dẫn được trình bày theo chiều dọc. Thanh tiến 
 
 Trên màn hình nhỏ hoặc khi bật giảm chuyển động, nội dung dùng luồng cuộn dọc bình thường. Các hiệu ứng được dọn khi component unmount.
 
+### Giao diện điện thoại
+
+Dưới 768px, header dùng menu thu gọn có nút mở/đóng, hỗ trợ phím Escape. Phần mở đầu hiển thị ảnh chó mèo trước đoạn mô tả và nút tìm hiểu trung tâm. Ảnh minh họa tạo bằng ImageGen và ảnh kết nối với chó được tối ưu WebP; nguồn ghi trong `public/images/SOURCES.md`. Desktop dùng cùng ảnh chó mèo ở phần mở đầu; ba phần Sứ mệnh, Đồng hành và Báo tin dùng bố cục chữ và số lớn ban đầu, không có ảnh.
+
+Các khối nội dung chuyển thành một cột, bỏ số trang trí lớn, tăng vùng bấm lên ít nhất 44px và nhóm các thông tin hướng dẫn để dễ đọc. Thanh tiến trình mobile dùng danh sách chọn có nhãn để chuyển thẳng đến từng phần. Hiệu ứng parallax của hướng dẫn chỉ chạy từ 768px; mobile dùng nội dung tĩnh. Có hỗ trợ giao diện sáng/tối bằng nút trong header.
+
 ## Nội dung
 
 Sửa nội dung và danh sách phần tại `src/pages/GioiThieu/TrangGioiThieu.jsx`; giao diện tại `gioi-thieu.css`. Ảnh dùng lại tài nguyên chó mèo sẵn có trong dự án, không dùng ảnh từ trang tham khảo.
@@ -29,4 +35,7 @@ Tên hiển thị là Trạm cứu hộ động vật. Địa chỉ minh họa: 
 Chưa có số điện thoại, giờ tiếp nhận hoặc URL kênh báo tin chính thức. Trang không có chức năng gửi tin báo. Cần xác nhận địa chỉ và bổ sung thông tin đó trước khi công bố cho người dùng thực tế; không có số liệu, chi phí hoặc cam kết thời gian phản hồi giả định.
 
 Giao diện dùng nền kem, xanh đậm #153F38 và cam đất #B84D32, kết hợp Segoe UI của web điều phối. Nội dung theo cách trình bày cũ: tiêu đề lớn, hai cột trên desktop, số bước lớn và khối giải thích mở; không đóng nội dung trong thẻ bo góc. Trên mobile chuyển một cột. Mặc định sáng, có nút chuyển tối trong header. Icon dùng Phosphor, ảnh dùng lại tài nguyên của hệ thống. Không đổi tên hoặc luồng nghiệp vụ trong các ứng dụng khác.
+
+
+Bản mobile giữ phông Segoe UI, độ đậm tiêu đề, cách nhấn chữ và màu chữ theo PC; chỉ điều chỉnh cỡ chữ theo màn hình. Nội dung mô tả mở đầu được dùng chung cho cả hai bản.
 
