@@ -32,3 +32,4 @@ skills-lock.json
 
 # Local database scripts
 /backend/sql/
+/backend/storage/
