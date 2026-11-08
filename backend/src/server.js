@@ -10,6 +10,7 @@ async function shutdown(exitCode = 0) {
   shuttingDown = true;
   const timeout = setTimeout(() => process.exit(1), 10000);
   timeout.unref();
+  await require('./routes/voice.routes').shutdown();
   if (server) await new Promise((resolve) => server.close(resolve));
   await database.close();
   process.exit(exitCode);
@@ -22,6 +23,7 @@ async function start() {
     server = app.listen(config.port, () => {
       console.log(`Server running at http://localhost:${config.port} (${config.nodeEnv})`);
     });
+    require('./routes/voice.routes').attachServer(server);
     server.on('error', (error) => {
       console.error('HTTP server failed:', error.code);
       void shutdown(1);
