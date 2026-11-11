@@ -1,0 +1,83 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const sharp = require('sharp');
+
+test('MySQL + HTTP: offline audio intake without SMS, replay, private tracking and dispatcher analysis', { skip: process.env.RUN_MYSQL_TESTS !== '1' }, async t => {
+  const fixture = await require('../test-support/dispatch-fixture').createDispatchFixture();
+  t.after(fixture.cleanup);
+  const server = require('../src/app').listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const photo = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#123456' } }).jpeg().toBuffer();
+  const audio = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(50)]);
+  const requestId = randomUUID();
+  const capturedAt = Date.now() - 86400000;
+  function form(consent = false, key = requestId) {
+    const body = new FormData();
+    for (const [k, v] of Object.entries({ requestId: key, capturedAt, latitude: 21, longitude: 106, accuracy: 15, phone: '0900000000', note: 'Tin gửi muộn có bản ghi', audioConsent: consent })) body.append(k, String(v));
+    body.append('photo', new Blob([photo], { type: 'image/jpeg' }), 'scene.jpg');
+    body.append('audio', new Blob([audio], { type: 'audio/webm' }), 'note.webm');
+    return body;
+  }
+  const submit = body => fetch(base + '/reports/intake', { method: 'POST', body });
+  const response = await submit(form());
+  assert.equal(response.status, 201, await response.clone().text());
+  const receipt = (await response.json()).data;
+  assert.equal(receipt.phoneVerification, null);
+  assert.equal((await (await submit(form())).json()).data.id, receipt.id);
+  assert.equal((await submit(form(true))).status, 409, 'consent and content are immutable once queued');
+  const [rows] = await fixture.database.execute('SELECT * FROM tin_bao WHERE id=?', [receipt.id]);
+  assert.equal(new Date(rows[0].thoi_diem_lay_vi_tri).getTime(), capturedAt);
+  assert.equal(rows[0].sdt_xac_thuc_bang, null);
+  const saved = keys => fetch(base + '/reports/saved', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys }) });
+  const mine = (await (await saved([requestId])).json()).data;
+  assert.equal(mine.length, 1);
+  assert.equal(mine[0].id, receipt.id);
+  for (const field of ['phone', 'latitude', 'longitude', 'audio_file', 'audioAnalysis', 'timeline']) assert.equal(mine[0][field], undefined);
+  assert.deepEqual((await (await saved([randomUUID()])).json()).data, []);
+  assert.equal((await saved(['0900000000'])).status, 400);
+  assert.equal((await fetch(base + `/reports/${receipt.id}/audio`)).status, 401);
+  const login = await fetch(base + '/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'dispatch-test@example.test', password: fixture.password }) });
+  const headers = { Authorization: `Bearer ${(await login.json()).data.accessToken}` };
+  const recorded = await fetch(base + `/reports/${receipt.id}/audio`, { headers });
+  assert.equal(recorded.status, 200);
+  assert.match(recorded.headers.get('content-type'), /audio\/webm/);
+  assert.deepEqual(Buffer.from(await recorded.arrayBuffer()), audio);
+  const detail = (await (await fetch(base + `/reports/dispatch/${receipt.id}`, { headers })).json()).data;
+  assert.equal(detail.hasAudio, true); assert.equal(detail.audioConsent, false);
+  assert.equal((await fetch(base + `/reports/${receipt.id}/analyze-audio`, { method: 'POST', headers })).status, 403);
+  const allowed = (await (await submit(form(true, randomUUID()))).json()).data;
+  const analyzer = require('../src/services/voice-analysis');
+  const previous = analyzer.analyzeRecording;
+  t.after(() => { analyzer.analyzeRecording = previous; });
+  let analyses = 0;
+  analyzer.analyzeRecording = async bytes => { assert.deepEqual(bytes, audio); analyses++; return { transcript: 'Nội dung kiểm thử', draft: { description: 'Cần nhân viên kiểm tra' } }; };
+  for (let attempt = 0; attempt < 2; attempt++) assert.equal((await fetch(base + `/reports/${allowed.id}/analyze-audio`, { method: 'POST', headers })).status, 200);
+  assert.equal(analyses, 1, 'persisted analysis avoids duplicate provider charges');
+  const persisted = await new (require('../src/repositories/dispatch.repository').DispatchRepository)().detail(allowed.id);
+  assert.equal(persisted.audioAnalysis.transcript, 'Nội dung kiểm thử');
+
+  // Intake with address/landmark only (no GPS) and intake with weak GPS (> 200 m) + address/landmark.
+  const noGpsForm = new FormData();
+  for (const [k, v] of Object.entries({ requestId: randomUUID(), phone: '0900000000', locationText: 'Ngõ 12 đường Láng, gần cổng trường', note: 'Mèo con bị kẹt', audioConsent: 'false' })) noGpsForm.append(k, String(v));
+  noGpsForm.append('photo', new Blob([photo], { type: 'image/jpeg' }), 'scene.jpg');
+  const noGpsRes = await submit(noGpsForm);
+  assert.equal(noGpsRes.status, 201, await noGpsRes.clone().text());
+  const noGpsReceipt = (await noGpsRes.json()).data;
+  const noGpsDetail = (await (await fetch(base + `/reports/dispatch/${noGpsReceipt.id}`, { headers })).json()).data;
+  assert.equal(noGpsDetail.latitude, null);
+  assert.equal(noGpsDetail.longitude, null);
+  assert.equal(noGpsDetail.locationText, 'Ngõ 12 đường Láng, gần cổng trường');
+  assert.equal(noGpsDetail.hasPhoto, true);
+
+  const weakGpsForm = new FormData();
+  for (const [k, v] of Object.entries({ requestId: randomUUID(), phone: '0900000000', latitude: '21.0285', longitude: '105.8542', accuracy: '420', capturedAt: String(Date.now()), locationText: 'Trước cổng số 2 công viên', note: 'Chó bị thương' })) weakGpsForm.append(k, String(v));
+  weakGpsForm.append('photo', new Blob([photo], { type: 'image/jpeg' }), 'scene.jpg');
+  const weakGpsRes = await submit(weakGpsForm);
+  assert.equal(weakGpsRes.status, 201, await weakGpsRes.clone().text());
+  const weakGpsDetail = (await (await fetch(base + `/reports/dispatch/${(await weakGpsRes.json()).data.id}`, { headers })).json()).data;
+  assert.equal(weakGpsDetail.accuracy, 420);
+  assert.equal(weakGpsDetail.locationText, 'Trước cổng số 2 công viên');
+});
