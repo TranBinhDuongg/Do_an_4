@@ -30,13 +30,22 @@
         "expo-image-picker",
         {
           "cameraPermission": "Cho phép chụp ảnh hiện trường để báo tin cứu hộ động vật.",
-          "microphonePermission": false
+          "photosPermission": "Cho phép chọn ảnh hiện trường từ thư viện để báo tin cứu hộ động vật.",
+          "microphonePermission": "Cho phép ghi lời nhắn và gọi trung tâm cứu hộ."
         }
       ],
       [
         "expo-location",
         {
           "locationWhenInUsePermission": "Cho phép lấy vị trí hiện tại để đính kèm tin báo."
+        }
+      ],
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Cho phép ghi lời nhắn hiện trường và gọi trung tâm cứu hộ.",
+          "enableBackgroundRecording": false
         }
       ]
     ]
