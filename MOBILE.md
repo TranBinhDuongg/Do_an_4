@@ -25,7 +25,9 @@ Hai app sử dụng cổng Metro khác nhau: người báo tin 8081, cứu hộ 
 
 ## Phạm vi hiện tại
 
-App người báo tin là bộ khung khởi đầu. App nhân viên cứu hộ đã có giao diện tổng quan, danh sách và chi tiết nhiệm vụ, đội cứu hộ, tài khoản và thông báo mẫu. Có thể thử tiếp nhận, cập nhật tiến độ và hoàn thành nhiệm vụ bằng dữ liệu minh họa; trạng thái chỉ tồn tại trong phiên hiện tại. Xem `frontend/mobile-nhan-vien-cuu-ho/README.md` để biết luồng thao tác.
+App người báo tin gộp ảnh/GPS, mô tả hoặc lời nhắn ghi âm, lưu ngoại tuyến và gửi lại chống trùng trong một luồng hai bước. Luồng mới không dùng SMS/OTP: số liên hệ tự khai, nhân viên xác minh; tra cứu tiến độ bằng mã riêng lưu trên thiết bị. Chỉ tin đã bấm gửi mới tiếp tục gửi khi mở app có mạng, giữ vị trí lúc ở hiện trường. Gọi Internet được nhúng trong app bằng WebView (web preview dùng iframe); gọi SIM mở trình quay số, chưa có gateway đưa cuộc gọi SIM vào web. Xem [README của app báo tin](frontend/mobile-nguoi-bao-tin/README.md) để cấu hình HTTPS, backend và hiểu giới hạn ngoại tuyến/cuộc gọi.
+
+App nhân viên cứu hộ đã có giao diện tổng quan, danh sách và chi tiết nhiệm vụ, đội cứu hộ, tài khoản và thông báo mẫu. Có thể thử tiếp nhận, cập nhật tiến độ và hoàn thành nhiệm vụ bằng dữ liệu minh họa; trạng thái chỉ tồn tại trong phiên hiện tại. Xem `frontend/mobile-nhan-vien-cuu-ho/README.md` để biết luồng thao tác.
 
 App nhân viên đã thêm màn hình đăng nhập và API xác thực vai trò cứu hộ, giữ phiên bằng SecureStore trên điện thoại, cùng màn hình đăng ký thiết bị nhận thông báo. Cần áp dụng migration phiên và cấu hình backend; xem README của app nhân viên. Chưa kết nối dữ liệu nhiệm vụ thực tế hoặc luồng gửi thông báo từ điều phối. Chế độ xem thử được tách riêng khỏi tài khoản thật.
 
