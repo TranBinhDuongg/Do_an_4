@@ -58,3 +58,14 @@ body:has(.dispatch-auth) { display:block; background:#f4f5f1; color:#243e35; }
 .dispatch-fields { border:0; padding:0; margin:0; min-width:0; }
 .dispatch-fields:disabled { opacity:.7; }
 .dispatch-fields:disabled button { cursor:wait; }
+
+
+/* UI UX Pro Max: a task-oriented sign-in, matching the new operations shell. */
+body:has(.dispatch-auth){background:#f4f6fa;color:#172338}
+.dispatch-auth{--forest:#2563eb;--muted:#526176;max-width:1440px;padding:0 5%}
+.dispatch-header{min-height:100px}.dispatch-monogram{border-radius:12px}.dispatch-brand small{letter-spacing:1px}
+.dispatch-layout{background:transparent;border:0;overflow:visible;gap:8%;grid-template-columns:1.1fr 1fr;min-height:650px;align-items:center}
+.dispatch-story{background:transparent;padding:28px 0;gap:20px}.dispatch-story h1{font-size:clamp(32px,3.4vw,48px);font-weight:750;letter-spacing:-1.6px;margin:0;line-height:1.2}.dispatch-story>p{max-width:470px;color:#526176;font-size:16px;line-height:1.8}.dispatch-eyebrow{color:#2563eb;font-size:11px;letter-spacing:1.5px}
+.dispatch-process{display:grid;gap:24px;margin-top:24px}.dispatch-process>div{display:flex;gap:18px;align-items:flex-start}.dispatch-process>div>span{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;border-radius:12px;background:#e4ecff;color:#1d4ed8;font-weight:700}.dispatch-process strong{font-size:15px}.dispatch-process p{font-size:13px;color:#526176;margin-top:3px}
+.dispatch-login{background:#fff;border:1px solid #dbe2ec;border-radius:20px;padding:40px;box-shadow:0 12px 40px #182d4d08;min-height:540px}.dispatch-role{color:#2563eb;letter-spacing:1px}.dispatch-login h2{font-weight:750;font-size:30px}.dispatch-field input{border-radius:8px;font-size:16px;min-height:52px;border-color:#b7c5d8}.dispatch-submit{border-radius:8px;min-height:52px}.dispatch-submit:hover{background:#1d4ed8}.dispatch-auth :focus-visible{outline-color:#2563eb}.dispatch-footer{padding-top:24px}
+@media(max-width:850px){.dispatch-layout{grid-template-columns:1fr;gap:20px;min-height:0}.dispatch-story{padding:16px 0}.dispatch-story h1{font-size:32px}.dispatch-process{display:none}.dispatch-login{min-height:0;padding:28px}.dispatch-header{min-height:85px}.dispatch-story>p{font-size:14px}.dispatch-footer{padding-bottom:24px}}
